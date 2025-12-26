@@ -221,7 +221,7 @@ export default function CandlestickChart({
         priceLineVisible: false,
         lastValueVisible: false,
       });
-      upperLine.setData(donchianData.upper);
+      upperLine.setData(cleanData(donchianData.upper));
 
       const lowerLine = chart.addSeries(LineSeries, {
         color: 'rgba(248, 113, 113, 0.6)',
@@ -229,7 +229,7 @@ export default function CandlestickChart({
         priceLineVisible: false,
         lastValueVisible: false,
       });
-      lowerLine.setData(donchianData.lower);
+      lowerLine.setData(cleanData(donchianData.lower));
 
       const middleLine = chart.addSeries(LineSeries, {
         color: 'rgba(156, 163, 175, 0.4)',
@@ -238,7 +238,7 @@ export default function CandlestickChart({
         priceLineVisible: false,
         lastValueVisible: false,
       });
-      middleLine.setData(donchianData.middle);
+      middleLine.setData(cleanData(donchianData.middle));
     }
 
     // Add Price Lines for levels
