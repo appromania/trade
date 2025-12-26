@@ -315,8 +315,25 @@ async def analyze_symbol(request: AnalyzeRequest):
         chart_data = []
         for idx in range(max(0, len(data) - 300), len(data)):
             row = data.iloc[idx]
+            
+            # Format time based on interval
+            if request.timeframe in ['1h', '4h', '30m', '15m', '5m']:
+                # For intraday: use Unix timestamp (seconds)
+                if hasattr(row['date'], 'timestamp'):
+                    time_value = int(row['date'].timestamp())
+                else:
+                    # Fallback: try to parse
+                    try:
+                        dt = pd.to_datetime(row['date'])
+                        time_value = int(dt.timestamp())
+                    except:
+                        time_value = str(row['date'])
+            else:
+                # For daily/weekly: use YYYY-MM-DD string
+                time_value = row['date'].strftime('%Y-%m-%d') if hasattr(row['date'], 'strftime') else str(row['date'])
+            
             chart_data.append({
-                'time': row['date'].strftime('%Y-%m-%d') if hasattr(row['date'], 'strftime') else str(row['date']),
+                'time': time_value,
                 'open': format_price(row['open']),
                 'high': format_price(row['high']),
                 'low': format_price(row['low']),
