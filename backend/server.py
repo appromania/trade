@@ -261,7 +261,8 @@ async def analyze_symbol(request: AnalyzeRequest):
             indicators_raw, 
             context_data_raw,
             risk_data,
-            earnings_days=None  # TODO: Calculate from earnings calendar
+            earnings_days=None,  # TODO: Calculate from earnings calendar
+            fundamentals=fundamentals  # Pass fundamentals for financial health check
         )
         signal_data = convert_numpy_types(signal_data_raw)
         
