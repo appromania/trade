@@ -377,49 +377,128 @@ class TechnicalAnalyzer:
             logger.error(f"Error calculating indicators: {str(e)}")
             raise
     
-    def generate_signal(self, indicators: Dict[str, Any], market_context: Dict[str, Any], risk_data: Dict[str, Any], earnings_days: int = None) -> Dict[str, Any]:
-        """Generate trading signal based on indicators with STRICT conservative logic"""
+    def generate_signal(
+        self, 
+        indicators: Dict[str, Any], 
+        market_context: Dict[str, Any], 
+        risk_data: Dict[str, Any], 
+        earnings_days: int = None,
+        fundamentals: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """
+        Generate trading signal with ADVANCED PROTECTION MODULES:
+        - High-Risk Optimizer (SOC)
+        - Overbought Protector (REAL)
+        - Reality Check integration
+        """
         score = 0
         reasons = []
         warnings = []
         critical_blocks = []
+        advanced_alerts = []
         
-        # CRITICAL FILTERS (Override everything)
-        # 1. Risk/Reward Ratio Check
+        # ===== MODUL OVERBOUGHT PROTECTOR =====
+        # Check 1: SELL_TRIGGER (Prioritate MAXIMĂ)
+        rsi_value = indicators['rsi']['value']
+        stoch_rsi_k = indicators['stoch_rsi']['k']
+        volume_ratio = indicators['volume']['ratio']
+        
+        sell_trigger = overbought_protector.check_sell_trigger(
+            rsi=rsi_value,
+            stoch_rsi_k=stoch_rsi_k,
+            volume_ratio=volume_ratio
+        )
+        
+        if sell_trigger:
+            # SELL_TRIGGER ACTIVAT - Override tot
+            return {
+                'signal': sell_trigger['forced_signal'],
+                'confidence': sell_trigger['forced_confidence'],
+                'reasons': [sell_trigger['message']],
+                'warnings': [sell_trigger['action']],
+                'override_reason': 'SELL_TRIGGER ACTIVAT - Overbought Extrem',
+                'advanced_alerts': [sell_trigger]
+            }
+        
+        # Check 2: Entry Block (R/R < 1.0)
         rr_ratio = risk_data.get('risk_reward_ratio', 0)
-        if rr_ratio < 1.5:
-            critical_blocks.append(f"Raport R/R nefavorabil ({rr_ratio}) - sub 1.5")
+        entry_block = overbought_protector.check_entry_block(rr_ratio)
+        
+        if entry_block:
+            critical_blocks.append(entry_block['message'])
+            advanced_alerts.append(entry_block)
+        
+        # ===== MODUL HIGH-RISK OPTIMIZER =====
+        # Check 3: Volume Divergence
+        current_price = indicators['price']['current']
+        # Calculate price change from data
+        price_change_percent = 0  # Will be calculated from OHLC if available
+        
+        volume_divergence = high_risk_optimizer.check_volume_divergence(
+            volume_ratio=volume_ratio,
+            price_change_percent=price_change_percent
+        )
+        
+        if volume_divergence:
+            warnings.append(volume_divergence['message'])
+            score -= volume_divergence['confidence_penalty']
+            advanced_alerts.append(volume_divergence)
+        
+        # Check 4: Financial Health Block
+        financial_block = high_risk_optimizer.check_financial_health_block(fundamentals)
+        
+        if financial_block:
+            # BLOCARE CRITICĂ - Forțează NEUTRAL/LIQUIDATE
+            return {
+                'signal': financial_block['forced_signal'],
+                'confidence': 15,
+                'reasons': [financial_block['message']],
+                'warnings': [financial_block['action']],
+                'override_reason': 'FINANCIAL HEALTH BLOCK - Sănătate financiară dezastruoasă',
+                'advanced_alerts': [financial_block]
+            }
+        
+        # Check 5: Earnings Proximity Warning
+        earnings_alert = high_risk_optimizer.check_earnings_proximity(
+            earnings_date=None,  # TODO: Add from fundamentals
+            days_until_earnings=earnings_days
+        )
+        
+        if earnings_alert and earnings_alert['forced_signal_override']:
+            # Earnings < 7 zile - FORȚAT WAIT
+            return {
+                'signal': earnings_alert['forced_signal'],
+                'confidence': earnings_alert['forced_confidence'],
+                'reasons': [earnings_alert['message']],
+                'warnings': [earnings_alert['action']],
+                'override_reason': 'EARNINGS PROXIMITY - High Volatility Warning',
+                'advanced_alerts': [earnings_alert]
+            }
+        
+        # ===== VERIFICĂRI CRITICE STANDARD =====
+        # 1. Risk/Reward Ratio Check (lowered to 1.0 because of entry_block)
+        if rr_ratio < 1.0 and not entry_block:
+            critical_blocks.append(f"Raport R/R subunitar ({rr_ratio})")
             return {
                 'signal': 'NEUTRAL',
                 'confidence': 20,
                 'reasons': ['Setup tehnic nefavorabil'],
                 'warnings': critical_blocks,
-                'override_reason': 'R/R < 1.5 - FORȚAT NEUTRAL'
+                'override_reason': 'R/R < 1.0 - FORȚAT NEUTRAL'
             }
         
-        # 2. Volume Exhaustion Check
-        volume_ratio = indicators['volume']['ratio']
-        if volume_ratio < 0.8:
-            critical_blocks.append(f"Volum critic scăzut ({volume_ratio}x) - sub 0.8x media")
+        # 2. Volume Exhaustion Check (lowered to 0.5x because of volume_divergence)
+        if volume_ratio < 0.5 and not volume_divergence:
+            critical_blocks.append(f"Volum critic scăzut ({volume_ratio}x) - sub 0.5x media")
             return {
                 'signal': 'NEUTRAL',
                 'confidence': 20,
                 'reasons': ['Lipsă confirmare volum'],
                 'warnings': critical_blocks,
-                'override_reason': 'Volum < 0.8x - FORȚAT NEUTRAL'
+                'override_reason': 'Volum < 0.5x - FORȚAT NEUTRAL'
             }
         
-        # 3. Earnings Risk Check
-        if earnings_days is not None and earnings_days < 7:
-            critical_blocks.append(f"Earnings în {earnings_days} zile - risc volatilitate extremă")
-            return {
-                'signal': 'NEUTRAL',
-                'confidence': 20,
-                'reasons': ['Risc eveniment major'],
-                'warnings': critical_blocks,
-                'override_reason': 'Earnings < 7 zile - FORȚAT NEUTRAL'
-            }
-        
+        # ===== SCORING LOGIC =====
         # Check market regime (ADX)
         adx = indicators['adx']['value']
         regime = indicators['adx']['regime']
@@ -445,9 +524,9 @@ class TechnicalAnalyzer:
             warnings.append("RSI supracumpărat - risc corecție")
         
         # Stoch RSI - CRITICAL
-        if indicators['stoch_rsi']['k'] > 85:
+        if stoch_rsi_k > 85:
             score -= 30
-            warnings.append(f"Stoch RSI EXTREM supracumpărat ({indicators['stoch_rsi']['k']}%) - NU CUMPĂRA!")
+            warnings.append(f"Stoch RSI EXTREM supracumpărat ({stoch_rsi_k:.1f}%) - NU CUMPĂRA!")
         elif indicators['stoch_rsi']['signal'] == 'supravândut':
             score += 15
             reasons.append("Stoch RSI supravândut - oportunitate")
@@ -465,7 +544,6 @@ class TechnicalAnalyzer:
             score -= 15
         
         # Price vs levels
-        current_price = indicators['price']['current']
         resistance = indicators['pivots']['resistance']
         support = indicators['pivots']['support']
         
@@ -488,9 +566,15 @@ class TechnicalAnalyzer:
         else:
             signal = "WAIT"
         
-        return {
+        result = {
             'signal': signal,
             'confidence': int(confidence),
             'reasons': reasons,
             'warnings': warnings
         }
+        
+        # Add advanced alerts if any
+        if advanced_alerts:
+            result['advanced_alerts'] = advanced_alerts
+        
+        return result
