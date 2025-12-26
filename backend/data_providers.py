@@ -12,7 +12,8 @@ logger = logging.getLogger(__name__)
 
 # Cache directory
 CACHE_DIR = "/tmp/trading_cache"
-CACHE_DURATION_HOURS = 1
+CACHE_DURATION_HOURS = 1  # Fundamentals cache
+CACHE_DURATION_MINUTES_OHLC = 1  # OHLC data cache - 1 MINUT pentru date LIVE!
 
 # Ensure cache directory exists
 os.makedirs(CACHE_DIR, exist_ok=True)
