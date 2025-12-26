@@ -211,7 +211,7 @@ export default function CandlestickChart({
     chart.priceScale('volume').applyOptions({
       scaleMargins: { top: 0.8, bottom: 0 },
     });
-    volumeSeries.setData(processedData.volumes);
+    volumeSeries.setData(cleanData(processedData.volumes));
 
     // Add Donchian Channel lines
     if (donchianData.upper.length > 0) {
