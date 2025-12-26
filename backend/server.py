@@ -314,6 +314,8 @@ async def analyze_symbol(request: AnalyzeRequest):
         
         # Prepare historical OHLC data for chart (last 300 candles for zoom capability)
         chart_data = []
+        seen_times = set()  # Track seen timestamps to avoid duplicates
+        
         for idx in range(max(0, len(data) - 300), len(data)):
             row = data.iloc[idx]
             
@@ -332,6 +334,13 @@ async def analyze_symbol(request: AnalyzeRequest):
             else:
                 # For daily/weekly: use YYYY-MM-DD string
                 time_value = row['date'].strftime('%Y-%m-%d') if hasattr(row['date'], 'strftime') else str(row['date'])
+            
+            # Skip duplicates (important for 1h/4h where Yahoo can have duplicates)
+            if time_value in seen_times:
+                logger.warning(f"Skipping duplicate timestamp: {time_value}")
+                continue
+            
+            seen_times.add(time_value)
             
             chart_data.append({
                 'time': time_value,
