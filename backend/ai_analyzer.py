@@ -118,6 +118,8 @@ Evită generalitățile - oferă un plan de acțiune clar pe care traderul îl p
         lines.append(f"• Stop Loss: ${risk_data['stop_loss']:.2f} (-{risk_data['stop_loss_percent']:.1f}%)")
         lines.append(f"• Take Profit: ${risk_data['take_profit']:.2f}")
         lines.append(f"• Risk/Reward: {risk_data['risk_reward_ratio']:.2f}")
+        lines.append(f"• Suport Major: ${risk_data['support']:.2f}")
+        lines.append(f"• Rezistență Major: ${risk_data['resistance']:.2f}")
         lines.append(f"• Risc: {risk_data['risk_assessment']}\n")
         
         # 4. Fundamentals (if available)
