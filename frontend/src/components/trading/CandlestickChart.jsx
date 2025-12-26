@@ -94,7 +94,18 @@ export default function CandlestickChart({
   const donchianData = useMemo(() => {
     if (!donchianChannel?.channel_data) return { upper: [], lower: [], middle: [] };
     
-    const sortedData = [...donchianChannel.channel_data].sort((a, b) => a.time.localeCompare(b.time));
+    // Smart sort for channel data
+    const smartSort = (a, b) => {
+      if (typeof a.time === 'number' && typeof b.time === 'number') {
+        return a.time - b.time;
+      }
+      if (typeof a.time === 'string' && typeof b.time === 'string') {
+        return a.time.localeCompare(b.time);
+      }
+      return String(a.time).localeCompare(String(b.time));
+    };
+    
+    const sortedData = [...donchianChannel.channel_data].sort(smartSort);
     
     return {
       upper: sortedData.map(d => ({ time: d.time, value: d.upper })),
