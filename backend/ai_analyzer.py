@@ -229,14 +229,64 @@ Fii DIRECT, CONCIS și UTIL. Evită generalitățile."""
         else:
             analysis_parts.append("• ⚠️ Riscuri: Nu sunt detectate riscuri majore imediate.")
         
-        # Recommendation
+        # Recommendation with ACTION PLANS
+        current_price = indicators['price']['current']
+        support = risk_data.get('support', indicators['price'].get('ema_20', current_price * 0.95))
+        resistance = risk_data.get('resistance', current_price * 1.05)
+        ema_20 = indicators['price'].get('ema_20', current_price)
+        ema_50 = indicators['price'].get('ema_50', current_price)
+        adx = indicators.get('adx', {}).get('value', 20)
+        
         if signal == 'BUY':
             analysis_parts.append(f"• 🎯 Recomandare: BUY cu R/R {rr_ratio:.2f}. SL strict la ${risk_data['stop_loss']:.2f}.")
+        
         elif signal == 'SELL':
             analysis_parts.append("• 🎯 Recomandare: SELL - Take profit sau exit. Zone de overbought/risc ridicat.")
+        
         elif signal == 'HOLD':
             analysis_parts.append("• 🎯 Recomandare: HOLD poziția actuală. Monitorizați nivelurile cheie.")
-        else:
-            analysis_parts.append("• 🎯 Recomandare: WAIT - Setup nefavorabil. Așteptați oportunitate mai clară.")
+        
+        elif signal in ['WAIT', 'NEUTRAL']:
+            # Generate ACTION PLAN based on conditions
+            action_plan_parts = ["• 🎯 Recomandare: WAIT - Setup nefavorabil."]
+            
+            # 1. Buy the Dip Plan
+            if rr_ratio < 1.5 and support > 0:
+                # Calculate ideal entry at support
+                ideal_entry = support
+                ideal_tp = resistance
+                ideal_sl = ideal_entry * 0.97  # 3% below entry
+                ideal_rr = (ideal_tp - ideal_entry) / (ideal_entry - ideal_sl)
+                
+                action_plan_parts.append(
+                    f"💡 **Plan Alternativ (Buy the Dip)**: Așteptați o retragere (pullback) la nivelul de suport "
+                    f"${support:.2f} (sau EMA 20 la ${ema_20:.2f}). "
+                    f"Acolo, raportul Risc/Recompensă devine favorabil ({ideal_rr:.2f}:1). "
+                    f"Setați un ordin limită (Limit Order) în această zonă."
+                )
+            
+            # 2. Breakout Plan
+            if adx < 20 and current_price > resistance * 0.95:
+                action_plan_parts.append(
+                    f"🚀 **Alertă Breakout**: Monitorizați prețul la depășirea rezistenței de ${resistance:.2f}. "
+                    f"Cumpărați NUMAI dacă volumul (Volume Ratio) trece de 1.2x. "
+                    f"Fără confirmare de volum, evitați intrarea (risc de breakout fals)."
+                )
+            
+            # 3. Ranging Market Strategy
+            if adx < 20:
+                action_plan_parts.append(
+                    f"📊 **Piață Laterală (ADX {adx:.1f}< 20)**: Evitați intrări noi până la confirmarea trendului. "
+                    f"Așteptați ADX > 25 pentru mișcare direcțională clară."
+                )
+            
+            # 4. Volume Warning
+            if volume_ratio < 0.8:
+                action_plan_parts.append(
+                    f"⚠️ **Volum Scăzut ({volume_ratio:.2f}x)**: Lipsă de interes din partea cumpărătorilor. "
+                    f"Mișcările pe volum mic sunt nesustenabile. Așteptați creșterea volumului la > 1.0x."
+                )
+            
+            analysis_parts.append("\n".join(action_plan_parts))
         
         return "\n".join(analysis_parts)
