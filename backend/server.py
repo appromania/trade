@@ -1,17 +1,5 @@
-python
-from fastapi.middleware.cors import CORSMiddleware
-
-app = FastAPI()
-
-# ADAUGĂ ACEST BLOC:
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Permite orice sursă (inclusiv Vercel-ul tău)
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
