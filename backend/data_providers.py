@@ -116,12 +116,18 @@ def get_cache_path(symbol: str, data_type: str) -> str:
     return os.path.join(CACHE_DIR, f"{symbol}_{data_type}.json")
 
 
-def is_cache_valid(cache_path: str) -> bool:
-    """Check if cache file is still valid (less than 1 hour old)"""
+def is_cache_valid(cache_path: str, cache_type: str = 'default') -> bool:
+    """Check if cache file is still valid"""
     if not os.path.exists(cache_path):
         return False
     
     file_time = datetime.fromtimestamp(os.path.getmtime(cache_path))
+    
+    # OHLC data: 1 minute cache for LIVE data
+    if cache_type == 'ohlc':
+        return datetime.now() - file_time < timedelta(minutes=CACHE_DURATION_MINUTES_OHLC)
+    
+    # Default: 1 hour for fundamentals, etc.
     return datetime.now() - file_time < timedelta(hours=CACHE_DURATION_HOURS)
 
 
