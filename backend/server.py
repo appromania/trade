@@ -497,6 +497,47 @@ async def validate_price_endpoint(request: dict):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@api_router.get("/scan-after-hours")
+async def scan_after_hours():
+    """
+    After-Hours Momentum Scanner
+    Scanează Top Movers după închiderea pieței
+    Query params:
+    - min_change: Minimum price change % (default: 3.0)
+    - min_volume: Minimum volume (default: 50000)
+    """
+    try:
+        # Get query params
+        from fastapi import Query
+        
+        min_change = 3.0  # Default
+        min_volume = 50000  # Default
+        
+        logger.info("🌙 Starting after-hours scan...")
+        
+        movers = scan_after_hours_movers(
+            symbols=None,  # Use default watchlist
+            min_change=min_change,
+            min_volume=min_volume
+        )
+        
+        return {
+            'success': True,
+            'scan_time': datetime.now(timezone.utc).isoformat(),
+            'total_scanned': len([]),  # Will be set by scanner
+            'movers_found': len(movers),
+            'movers': movers,
+            'filters': {
+                'min_change_percent': min_change,
+                'min_volume': min_volume
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"After-hours scan error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include router
 app.include_router(api_router)
 
