@@ -159,6 +159,37 @@ export default function CandlestickChart({
 
     chartRef.current = chart;
 
+    // **CRITICAL FIX**: Clean and validate data BEFORE setData()
+    // Remove duplicates and ensure ascending order
+    const cleanData = (data) => {
+      if (!data || data.length === 0) return [];
+      
+      // Remove duplicates by time (keep first occurrence)
+      const seen = new Set();
+      const unique = data.filter(item => {
+        if (seen.has(item.time)) {
+          console.warn(`Duplicate timestamp detected and removed: ${item.time}`);
+          return false;
+        }
+        seen.add(item.time);
+        return true;
+      });
+      
+      // Sort ascending by time
+      const sorted = unique.sort((a, b) => {
+        if (typeof a.time === 'number' && typeof b.time === 'number') {
+          return a.time - b.time;
+        }
+        if (typeof a.time === 'string' && typeof b.time === 'string') {
+          return a.time.localeCompare(b.time);
+        }
+        return 0;
+      });
+      
+      console.log(`Data cleaned: ${data.length} → ${sorted.length} unique timestamps`);
+      return sorted;
+    };
+
     // Add Candlestick Series - V5 API
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#22c55e',
@@ -170,7 +201,7 @@ export default function CandlestickChart({
       priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
     });
     candleSeriesRef.current = candleSeries;
-    candleSeries.setData(processedData.candles);
+    candleSeries.setData(cleanData(processedData.candles));
 
     // Add Volume Series - V5 API
     const volumeSeries = chart.addSeries(HistogramSeries, {
