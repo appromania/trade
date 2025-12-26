@@ -78,7 +78,9 @@ class RiskCalculator:
                 'trailing_stop': round(trailing_stop, 2),
                 'atr_value': round(atr, 2),
                 'favorable': rr_ratio >= 1.5,
-                'risk_assessment': self._assess_risk(rr_ratio, sl_percent)
+                'risk_assessment': self._assess_risk(rr_ratio, sl_percent),
+                'support': round(support, 2),  # Add for AI action plans
+                'resistance': round(resistance, 2)  # Add for AI action plans
             }
         except Exception as e:
             logger.error(f"Risk calculation error: {str(e)}")
