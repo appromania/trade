@@ -307,6 +307,21 @@ async def analyze_symbol(request: AnalyzeRequest):
         prev_price = float(data['close'].iloc[-2])
         price_change = ((current_price - prev_price) / prev_price) * 100
         
+        # 🔥 REALITY CHECK: Validate price against LIVE data
+        price_validation = reality_check.validate_price(request.symbol, current_price)
+        
+        if not price_validation['valid']:
+            # Price mismatch detected - use LIVE price instead
+            logger.warning(f"⚠️ Price mismatch for {request.symbol}: Using LIVE price")
+            current_price = price_validation['live_price']
+            
+            # Add warning to alerts
+            alerts.insert(0, {
+                'type': 'REALITY_CHECK',
+                'severity': 'high',
+                'message': f"⚠️ Diferență de preț detectată ({price_validation['diff_percent']:.1f}%). Folosim prețul LIVE: ${current_price:.2f}"
+            })
+        
         # Prepare historical OHLC data for chart (last 300 candles for zoom capability)
         chart_data = []
         for idx in range(max(0, len(data) - 300), len(data)):
