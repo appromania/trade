@@ -356,6 +356,15 @@ class YahooFinanceProvider(BaseProvider):
             if 'date' not in df.columns and 'datetime' in df.columns:
                 df = df.rename(columns={'datetime': 'date'})
             
+            # **TIMEZONE FIX**: Ensure timezone-naive datetime for consistent Unix timestamps
+            # Convert to UTC and remove timezone info to avoid conversion issues
+            if 'date' in df.columns:
+                df['date'] = pd.to_datetime(df['date'])
+                if df['date'].dt.tz is not None:
+                    # Convert to UTC and remove timezone
+                    df['date'] = df['date'].dt.tz_convert('UTC').dt.tz_localize(None)
+                    logger.info(f"✅ Converted {symbol} timestamps to timezone-naive UTC")
+            
             # Cache the data
             cache_data = {
                 'data': df.to_dict('records'),
