@@ -342,6 +342,14 @@ class YahooFinanceProvider(BaseProvider):
                 logger.warning(f"No data returned for {symbol}")
                 return pd.DataFrame()
             
+            # **CRITICAL FIX**: Remove duplicate timestamps (index duplicates)
+            # This happens especially with 1h/4h intervals from Yahoo Finance
+            if df.index.duplicated().any():
+                duplicates_count = df.index.duplicated().sum()
+                logger.warning(f"⚠️ Found {duplicates_count} duplicate timestamps for {symbol} - removing...")
+                df = df[~df.index.duplicated(keep='first')]
+                logger.info(f"✅ Cleaned data: {len(df)} unique timestamps remaining")
+            
             df = df.reset_index()
             df.columns = [col.lower().replace(' ', '_') for col in df.columns]
             
