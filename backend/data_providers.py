@@ -317,17 +317,24 @@ class YahooFinanceProvider(BaseProvider):
         interval: str = "1d"
     ) -> pd.DataFrame:
         try:
-            # Check cache first
+            # Check cache first (1 MINUTE for live data)
             cache_key = f"{period}_{interval}"
             cached = read_cache(symbol, f"ohlc_{cache_key}")
             
             if cached:
-                logger.info(f"Using cached OHLC data for {symbol}")
-                df = pd.DataFrame(cached['data'])
-                df['date'] = pd.to_datetime(df['date'])
-                return df
+                # Validate cache age (1 minute max)
+                cached_time = datetime.fromisoformat(cached.get('cached_at', '2000-01-01'))
+                age_minutes = (datetime.now() - cached_time).total_seconds() / 60
+                
+                if age_minutes < CACHE_DURATION_MINUTES_OHLC:
+                    logger.info(f"✅ Using cached OHLC data for {symbol} (age: {age_minutes:.1f} min)")
+                    df = pd.DataFrame(cached['data'])
+                    df['date'] = pd.to_datetime(df['date'])
+                    return df
+                else:
+                    logger.info(f"🔄 Cache expired ({age_minutes:.1f} min old), fetching fresh data...")
             
-            logger.info(f"Fetching fresh OHLC data for {symbol}")
+            logger.info(f"📊 Fetching FRESH OHLC data for {symbol}")
             ticker = yf.Ticker(symbol)
             df = ticker.history(period=period, interval=interval)
             
@@ -352,6 +359,7 @@ class YahooFinanceProvider(BaseProvider):
                     record['date'] = record['date'].isoformat()
             
             write_cache(symbol, f"ohlc_{cache_key}", cache_data)
+            logger.info(f"✅ Cached fresh data for {symbol}")
             
             return df
             
