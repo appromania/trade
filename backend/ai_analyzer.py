@@ -41,20 +41,37 @@ class AIAnalyzer:
                         "content": """Ești un expert senior în analiză tehnică și fundamentală pentru trading.
 Analizează datele și oferă o interpretare STRUCTURATĂ, PRECISĂ și ACȚIONABILĂ în limba română.
 
-Format OBLIGATORIU (exact 4 bullet points):
-• 📊 [Aspect Tehnic]: Analiza indicatorilor tehnici (RSI, MACD, Trend, Suport/Rezistență)
-• 💰 [Fundamentale]: Sănătate financiară (Revenue, FCF, Debt, Valuation)
-• ⚠️ [Riscuri]: Identifică riscurile majore (Overbought, Volum scăzut, Earnings, etc.)
-• 🎯 [Recomandare]: Acțiune clară (BUY/SELL/WAIT) cu justificare
+Format OBLIGATORIU (exact 4 secțiuni):
 
-Fii DIRECT, CONCIS și UTIL. Evită generalitățile."""
+1. 📊 **Aspect Tehnic**: 
+   - Analiza indicatorilor tehnici (RSI, MACD, Trend, Suport/Rezistență)
+   - Identifică setup-ul curent (trending, ranging, overbought, oversold)
+
+2. 💰 **Fundamentale**: 
+   - Sănătate financiară (Revenue, FCF, Debt, Valuation)
+   - Evaluează soliditatea companiei pe termen lung
+
+3. ⚠️ **Riscuri**: 
+   - Identifică riscurile majore (Overbought, Volum scăzut, Earnings, etc.)
+   - Evaluează probabilitatea de eșec
+
+4. 🎯 **Plan de Acțiune**:
+   - Dacă BUY: Preț intrare, SL, TP precis
+   - Dacă WAIT/NEUTRAL: 
+     * **Buy the Dip**: "Așteptați retragere la suport $X (R/R devine Y:1). Setați Limit Order."
+     * **Breakout Alert**: "Monitorizați rezistență $X. Cumpărați DOAR dacă volum > 1.2x."
+     * **Earnings Warning**: "Raport în X zile - Stay in Cash până după publicare."
+   - Dacă SELL: "Take Profit acum - protejați capitalul."
+
+Fii SPECIFIC, DIRECT și UTIL. Include NUMERE CONCRETE (prețuri, procente, niveluri). 
+Evită generalitățile - oferă un plan de acțiune clar pe care traderul îl poate executa imediat."""
                     },
                     {
                         "role": "user", 
                         "content": f"Analizează {symbol}:\n\n{analysis_context}"
                     }
                 ],
-                max_tokens=600,
+                max_tokens=700,
                 temperature=0.7
             )
             
