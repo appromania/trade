@@ -342,63 +342,38 @@ export default function Dashboard() {
 
 // AI Analysis Layout Component - Parses text and displays in structured columns
 function AIAnalysisLayout({ analysis }) {
-  // Parse the AI analysis text into sections
-  const parseAnalysis = (text) => {
-    const sections = {
-      strengths: [],
-      warnings: [],
-      risks: [],
-      conclusion: ''
-    };
-
-    // Simple parsing - split by common patterns
-    const lines = text.split('\n').filter(l => l.trim());
-    
-    let currentSection = 'general';
-    
-    lines.forEach(line => {
-      const lowerLine = line.toLowerCase();
-      
-      if (lowerLine.includes('avantaj') || lowerLine.includes('pozitiv') || lowerLine.includes('bullish') || lowerLine.includes('favorabil')) {
-        currentSection = 'strengths';
-      } else if (lowerLine.includes('avertisment') || lowerLine.includes('atenție') || lowerLine.includes('risc mediu')) {
-        currentSection = 'warnings';
-      } else if (lowerLine.includes('risc') || lowerLine.includes('pericol') || lowerLine.includes('bearish')) {
-        currentSection = 'risks';
-      } else if (lowerLine.includes('concluzie') || lowerLine.includes('recomand') || lowerLine.includes('plan')) {
-        currentSection = 'conclusion';
-      }
-
-      // Add line to appropriate section
-      if (currentSection === 'conclusion') {
-        sections.conclusion += line + ' ';
-      } else if (currentSection === 'strengths') {
-        sections.strengths.push(line);
-      } else if (currentSection === 'warnings') {
-        sections.warnings.push(line);
-      } else if (currentSection === 'risks') {
-        sections.risks.push(line);
-      }
-    });
-
-    // If no sections found, put everything in general display
-    if (sections.strengths.length === 0 && sections.warnings.length === 0 && sections.risks.length === 0) {
-      return null;
-    }
-
-    return sections;
-  };
-
-  const sections = parseAnalysis(analysis);
-
-  // If parsing failed, show original text
-  if (!sections) {
-    return (
-      <div className="prose prose-invert max-w-none">
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">{analysis}</p>
+  // Simply display the analysis with proper formatting
+  // No complex parsing - AI already formats it well
+  
+  return (
+    <div className="prose prose-invert max-w-none">
+      <div className="text-sm leading-relaxed space-y-3">
+        {analysis.split('\n').filter(line => line.trim()).map((line, idx) => {
+          // Detect if line starts with emoji (technical, fundamentals, risks, recommendation)
+          const isBulletPoint = line.trim().startsWith('•');
+          const isActionPlan = line.includes('💡') || line.includes('🚀') || line.includes('📊') || line.includes('⚠️');
+          
+          if (isBulletPoint) {
+            return (
+              <div key={idx} className="flex items-start gap-2 p-2 rounded bg-white/5">
+                <span className="text-lg flex-shrink-0">{line.split(' ')[0]}</span>
+                <span className="flex-1">{line.substring(line.indexOf(' ') + 1)}</span>
+              </div>
+            );
+          } else if (isActionPlan) {
+            return (
+              <div key={idx} className="p-3 rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20">
+                <p className="text-sm font-medium">{line}</p>
+              </div>
+            );
+          } else {
+            return <p key={idx} className="text-sm text-gray-300">{line}</p>;
+          }
+        })}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
