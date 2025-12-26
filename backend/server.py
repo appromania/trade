@@ -434,6 +434,47 @@ async def get_settings():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@api_router.get("/live-price/{symbol}")
+async def get_live_price(symbol: str):
+    """
+    Reality Check Module - Obține prețul LIVE (cache 1 minut)
+    """
+    try:
+        live_data = get_live_market_data(symbol)
+        
+        if not live_data:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Nu se poate obține prețul LIVE pentru {symbol}"
+            )
+        
+        return live_data
+    except Exception as e:
+        logger.error(f"Live price error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.post("/validate-price")
+async def validate_price_endpoint(request: dict):
+    """
+    Reality Check Module - Validează un preț față de prețul LIVE
+    Request: {"symbol": "AAPL", "cached_price": 150.00}
+    """
+    try:
+        symbol = request.get('symbol')
+        cached_price = request.get('cached_price')
+        
+        if not symbol or cached_price is None:
+            raise HTTPException(status_code=400, detail="Missing symbol or cached_price")
+        
+        validation = reality_check.validate_price(symbol, float(cached_price))
+        
+        return validation
+    except Exception as e:
+        logger.error(f"Price validation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include router
 app.include_router(api_router)
 
