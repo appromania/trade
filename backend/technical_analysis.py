@@ -3,6 +3,10 @@ import numpy as np
 from typing import Dict, Any, Optional
 import logging
 
+# Import optimizatori
+from high_risk_optimizer import high_risk_optimizer
+from overbought_protector import overbought_protector
+
 logger = logging.getLogger(__name__)
 
 
