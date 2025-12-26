@@ -256,6 +256,12 @@ async def analyze_symbol(request: AnalyzeRequest):
         context_data_raw = await market_context.get_context()
         context_data = convert_numpy_types(context_data_raw)
         
+        # Step 6.5: Fetch fundamentals (needed for signal generation)
+        try:
+            fundamentals = await provider.get_fundamentals(request.symbol)
+        except:
+            fundamentals = None
+        
         # Step 7: Generate signal and confidence (PASS risk_data for conservative logic)
         signal_data_raw = analyzer.generate_signal(
             indicators_raw, 
@@ -275,12 +281,6 @@ async def analyze_symbol(request: AnalyzeRequest):
         alerts = convert_numpy_types(alerts_raw)
         
         # Step 9: AI Analysis with fundamentals
-        try:
-            # Fetch fundamentals
-            fundamentals = await provider.get_fundamentals(request.symbol)
-        except:
-            fundamentals = None
-        
         ai_summary = await ai_analyzer.analyze(
             symbol=request.symbol,
             indicators=indicators,
