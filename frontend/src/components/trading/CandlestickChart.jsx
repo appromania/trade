@@ -56,14 +56,28 @@ export default function CandlestickChart({
     
     const dataToUse = useHeikinAshi ? transformToHeikinAshi(chartData) : chartData;
     
+    // Smart sort function that handles both string dates and Unix timestamps
+    const smartSort = (a, b) => {
+      // If time is a number (Unix timestamp), sort numerically
+      if (typeof a.time === 'number' && typeof b.time === 'number') {
+        return a.time - b.time;
+      }
+      // If time is a string (YYYY-MM-DD), sort lexicographically
+      if (typeof a.time === 'string' && typeof b.time === 'string') {
+        return a.time.localeCompare(b.time);
+      }
+      // Fallback: convert to string and compare
+      return String(a.time).localeCompare(String(b.time));
+    };
+    
     // Convert to lightweight-charts format with proper time format
     const candles = dataToUse.map(item => ({
-      time: item.time, // Keep as YYYY-MM-DD string
+      time: item.time, // Can be YYYY-MM-DD string OR Unix timestamp
       open: parseFloat(item.open),
       high: parseFloat(item.high),
       low: parseFloat(item.low),
       close: parseFloat(item.close)
-    })).sort((a, b) => a.time.localeCompare(b.time));
+    })).sort(smartSort);
     
     const volumes = dataToUse.map(item => ({
       time: item.time,
@@ -71,7 +85,7 @@ export default function CandlestickChart({
       color: parseFloat(item.close) >= parseFloat(item.open) 
         ? 'rgba(34, 197, 94, 0.5)' 
         : 'rgba(248, 113, 113, 0.5)'
-    })).sort((a, b) => a.time.localeCompare(b.time));
+    })).sort(smartSort);
     
     return { candles, volumes };
   }, [chartData, useHeikinAshi]);
