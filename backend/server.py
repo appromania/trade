@@ -101,8 +101,16 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 # Initialize services
+provider = YahooFinanceProvider()
+analyzer = TechnicalAnalyzer()
+risk_calculator = RiskCalculator()
 ai_analyzer = AIAnalyzer()
 market_context = MarketContext()
+
+# Initialize alerts and trading services
+alerts_service = AlertsService(db)
+watchlist_service = WatchlistService(db)
+paper_trading_service = PaperTradingService(db)
 
 
 class ProviderConfig(BaseModel):
