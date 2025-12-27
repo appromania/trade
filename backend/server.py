@@ -23,6 +23,7 @@ from ai_analyzer import AIAnalyzer
 from market_context import MarketContext
 from reality_check import reality_check, get_live_market_data
 from after_hours_scanner import scan_after_hours_movers
+from alerts_service import AlertsService, WatchlistService, PaperTradingService
 
 
 def convert_numpy_types(obj):
