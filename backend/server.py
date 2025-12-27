@@ -100,17 +100,13 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-# Initialize services
+# Initialize services (only stateless ones)
 provider = YahooFinanceProvider()
-analyzer = TechnicalAnalyzer()
-risk_calculator = RiskCalculator()
 ai_analyzer = AIAnalyzer()
 market_context = MarketContext()
 
-# Initialize alerts and trading services
-alerts_service = AlertsService(db)
-watchlist_service = WatchlistService(db)
-paper_trading_service = PaperTradingService(db)
+# Services that need db will be initialized later
+# alerts_service, watchlist_service, paper_trading_service will be created on-demand
 
 
 class ProviderConfig(BaseModel):
