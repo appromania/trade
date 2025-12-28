@@ -1,3 +1,4 @@
+import React from 'react';
 import { TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
 
 export default function TrendContext({ trendAlignment }) {
@@ -44,19 +45,30 @@ export default function TrendContext({ trendAlignment }) {
         />
       </div>
 
-      {!aligned && (
-        <div className="divergence-warning flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 icon-glow-yellow" />
-          <span>{message}</span>
-        </div>
-      )}
-
-      {aligned && (
-        <div className="flex items-center gap-2 text-xs text-bull bg-bull/10 p-2 rounded border border-bull/20">
-          <span className="icon-glow-green">✓</span>
-          <span>Trenduri Aliniate - Semnal Mai Puternic</span>
-        </div>
-      )}
+      <div className={`mt-3 p-2 rounded border flex items-center gap-2 text-xs ${
+          daily?.trend === 'BULLISH' && weekly?.trend === 'BULLISH'
+          ? 'bg-green-500/10 text-green-500 border-green-500/20'
+          : daily?.trend === 'BEARISH' && weekly?.trend === 'BEARISH'
+          ? 'bg-red-500/10 text-red-500 border-red-500/20 font-bold'
+          : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20'
+      }`}>
+        {daily?.trend === 'BULLISH' && weekly?.trend === 'BULLISH' ? (
+          <>
+            <span className="icon-glow-green">✓</span>
+            <span>Trenduri Aliniate - Semnal Mai Puternic</span>
+          </>
+        ) : daily?.trend === 'BEARISH' && weekly?.trend === 'BEARISH' ? (
+          <>
+            <span className="text-red-500">❌</span>
+            <span>Confluență Bearish - Risc Extrem</span>
+          </>
+        ) : (
+          <>
+            <AlertTriangle className="w-4 h-4 text-yellow-500" />
+            <span>{message}</span>
+          </>
+        )}
+      </div>
     </div>
   );
 }

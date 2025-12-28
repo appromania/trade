@@ -52,10 +52,7 @@ export default function TrendContext({ trendAlignment }) {
       )}
 
       {aligned && (
-        <div className="flex items-center gap-2 text-xs text-bull bg-bull/10 p-2 rounded border border-bull/20">
-          <span className="icon-glow-green">✓</span>
-          <span>Trenduri Aliniate - Semnal Mai Puternic</span>
-        </div>
+
       )}
     </div>
   );

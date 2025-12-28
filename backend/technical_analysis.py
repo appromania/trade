@@ -170,12 +170,16 @@ class TechnicalAnalyzer:
         }
     
     def calculate_donchian_channel(self, period: int = 20) -> Dict[str, Any]:
-        """Calculate Donchian Channel"""
+        """Calculate Donchian Channel - Fixed for 2025"""
         high_channel = self.df['high'].rolling(window=period).max()
         low_channel = self.df['low'].rolling(window=period).min()
+        
+        # REPARARE: Forțăm prețul minim să fie 0.01 (nu poate fi negativ)
+        low_channel = low_channel.clip(lower=0.01)
+        
         middle_channel = (high_channel + low_channel) / 2
         
-        # Get last N values for chart overlay (match chart candles - 300)
+        # Get last N values for chart overlay
         channel_data = []
         for i in range(max(0, len(self.df) - 300), len(self.df)):
             if pd.notna(high_channel.iloc[i]) and pd.notna(low_channel.iloc[i]):
